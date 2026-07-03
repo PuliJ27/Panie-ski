@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista zakupów — sobota</title>
+<style>
+  :root {
+    --bg: #fff6ee;
+    --card: #ffffff;
+    --ink: #3d2438;
+    --muted: #9a7d8c;
+    --line: #f0e0d4;
+    --aperol: #e4551c;
+    --gold: #e0a94b;
+    --checked-bg: #fbeee4;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+    padding: 0 0 96px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+
+  header {
+    padding: 28px 0 18px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--aperol); font-weight: 600; margin: 0 0 6px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500; font-size: 34px; margin: 0; letter-spacing: -0.01em;
+  }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+  .progress-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px 16px; margin: 8px 0 22px;
+    position: sticky; top: 8px; z-index: 5;
+    box-shadow: 0 6px 20px rgba(61,36,56,0.06);
+  }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .progress-label { font-size: 13px; color: var(--muted); }
+  .progress-count { font-size: 15px; font-weight: 600; }
+  .progress-count b { color: var(--aperol); }
+  .bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--gold), var(--aperol));
+    border-radius: 999px; transition: width .35s ease;
+  }
+
+  section { margin-bottom: 22px; }
+  .sec-title {
+    font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 4px 8px;
+  }
+  ul { list-style: none; margin: 0; padding: 0; background: var(--card);
+       border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  li {
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 16px; cursor: pointer; min-height: 56px;
+    border-top: 1px solid var(--line); user-select: none;
+    transition: background .15s ease;
+  }
+  li:first-child { border-top: none; }
+  li:active { background: var(--checked-bg); }
+  .box {
+    flex: 0 0 24px; width: 24px; height: 24px; border-radius: 8px;
+    border: 2px solid #d9c3ce; display: grid; place-items: center;
+    transition: all .15s ease;
+  }
+  .box svg { width: 15px; height: 15px; opacity: 0; transform: scale(.6); transition: all .15s ease; }
+  .item-text { flex: 1; }
+  .item-name { font-size: 16px; }
+  .item-qty { font-size: 13px; color: var(--muted); margin-top: 1px; }
+
+  li.done .box { background: var(--aperol); border-color: var(--aperol); }
+  li.done .box svg { opacity: 1; transform: scale(1); stroke: #fff; }
+  li.done .item-name { text-decoration: line-through; color: var(--muted); }
+  li.done .item-qty { text-decoration: line-through; }
+
+  .add-row { display: flex; gap: 8px; margin-top: 4px; }
+  .add-row input {
+    flex: 1; padding: 13px 14px; font-size: 16px; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--card); color: var(--ink); outline: none;
+  }
+  .add-row input:focus { border-color: var(--aperol); }
+  .add-row button, .reset {
+    border: none; background: var(--aperol); color: #fff; font-size: 15px;
+    font-weight: 600; padding: 0 18px; border-radius: 12px; cursor: pointer;
+  }
+  .reset {
+    display: block; margin: 26px auto 0; background: none; color: var(--muted);
+    font-weight: 500; font-size: 13px; text-decoration: underline; padding: 8px;
+  }
+  .del { color: #c9a7b6; font-size: 20px; padding: 0 4px; line-height: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Panieński · Marcinów</p>
+    <h1>Lista zakupów</h1>
+    <div class="sub">Sobota — wszystkie 18 dziewczyn</div>
+  </header>
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <span class="progress-label">W koszyku</span>
+      <span class="progress-count"><b id="pc-done">0</b> / <span id="pc-total">0</span></span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="bar"></div></div>
+  </div>
+
+  <div id="list"></div>
+
+  <section>
+    <div class="sec-title">Dorzuć coś</div>
+    <div class="add-row">
+      <input id="add-input" type="text" placeholder="np. serwetki, podpałka…" autocomplete="off">
+      <button id="add-btn">Dodaj</button>
+    </div>
+  </section>
+
+  <button class="reset" id="reset">Wyczyść odhaczenia</button>
+</div>
+
+<script>
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const KEY = 'panienski-zakupy-sobota';
+
+  const data = [
+    { title: 'Grill', items: [
+      ['Kiełbaski grube', '~15 szt. (2 opak.)'],
+      ['Kiełbaski cienkie', '~15 szt. (2 opak.)'],
+      ['Halloumi', '3 opak.'],
+      ['Chleb / bagietki do grilla', '3–4 szt.'],
+      ['Cukinia', '4–5 szt.'],
+      ['Ketchup', '2'],
+    ]},
+    { title: 'Masło i tosty', items: [
+      ['Masło', '3 kostki'],
+      ['Przyprawa do masła czosnkowego', '1–2 opak.'],
+      ['Chleb tostowy', '2–3 opak.'],
+      ['Ser żółty w plastrach', '2 opak.'],
+      ['Szynka / wędlina w plastrach', '2 opak.'],
+    ]},
+    { title: 'Sałatka', items: [
+      ['Pomidory', '1,5 kg'],
+      ['Feta', '3 opak.'],
+      ['Oliwki', '2 słoiki / puszki'],
+      ['Cebula czerwona', '2 szt.'],
+      ['Oliwa + oregano / zioła', ''],
+    ]},
+    { title: 'Aperol Spritz', items: [
+      ['Aperol', '4–5 butelek'],
+      ['Prosecco', '7 butelek'],
+      ['Woda gazowana', '2–3 (1,5 l)'],
+      ['Pomarańcze', '1,5 kg'],
+    ]},
+    { title: 'Napoje bezalko', items: [
+      ['Woda niegazowana (1,5 l)', '10–12'],
+      ['Soki (pomarańcz / jabłko / multiwitamina)', '4–6 kartonów'],
+      ['Cola / Sprite', '4–6 butelek'],
+      ['Piwka zero', '6–12 szt.'],
+    ]},
+    { title: 'Lód', items: [
+      ['Woreczki do robienia lodu', '2–3 opak.'],
+    ]},
+    { title: 'Akcesoria', items: [
+      ['Brykiet', '2 worki (~5 kg)'],
+      ['Podpałka', '1 opak.'],
+      ['Ręcznik papierowy', '2–3 rolki'],
+    ]},
+  ];
+
+  let state = { done: {}, custom: [] };
+  try { const s = localStorage.getItem(KEY); if (s) state = JSON.parse(s); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  const listEl = document.getElementById('list');
+
+  function makeLi(id, name, qty, isCustom) {
+    const li = document.createElement('li');
+    li.dataset.id = id;
+    if (state.done[id]) li.classList.add('done');
+    li.innerHTML =
+      '<span class="box">' + CHECK + '</span>' +
+      '<span class="item-text"><div class="item-name"></div>' +
+      (qty ? '<div class="item-qty"></div>' : '') + '</span>' +
+      (isCustom ? '<span class="del" title="Usuń">×</span>' : '');
+    li.querySelector('.item-name').textContent = name;
+    if (qty) li.querySelector('.item-qty').textContent = qty;
+    li.addEventListener('click', function (ev) {
+      if (ev.target.classList.contains('del')) {
+        state.custom = state.custom.filter(c => c.id !== id);
+        delete state.done[id];
+        save(); render();
+        return;
+      }
+      state.done[id] = !state.done[id];
+      li.classList.toggle('done');
+      save(); updateProgress();
+    });
+    return li;
+  }
+
+  function render() {
+    listEl.innerHTML = '';
+    data.forEach((sec, si) => {
+      const s = document.createElement('section');
+      const t = document.createElement('div');
+      t.className = 'sec-title'; t.textContent = sec.title;
+      s.appendChild(t);
+      const ul = document.createElement('ul');
+      sec.items.forEach((it, ii) => ul.appendChild(makeLi('s' + si + 'i' + ii, it[0], it[1], false)));
+      s.appendChild(ul);
+      listEl.appendChild(s);
+    });
+    if (state.custom.length) {
+      const s = document.createElement('section');
+      const t = document.createElement('div');
+      t.className = 'sec-title'; t.textContent = 'Dorzucone';
+      s.appendChild(t);
+      const ul = document.createElement('ul');
+      state.custom.forEach(c => ul.appendChild(makeLi(c.id, c.name, '', true)));
+      s.appendChild(ul);
+      listEl.appendChild(s);
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('#list li');
+    const done = document.querySelectorAll('#list li.done');
+    document.getElementById('pc-done').textContent = done.length;
+    document.getElementById('pc-total').textContent = all.length;
+    const pct = all.length ? (done.length / all.length) * 100 : 0;
+    document.getElementById('bar').style.width = pct + '%';
+  }
+
+  const input = document.getElementById('add-input');
+  function addItem() {
+    const v = input.value.trim();
+    if (!v) return;
+    state.custom.push({ id: 'c' + Date.now(), name: v });
+    input.value = '';
+    save(); render();
+  }
+  document.getElementById('add-btn').addEventListener('click', addItem);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    state.done = {}; save(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
